@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Salin Kode D2</title>
+  <style>
+    :root { --fg:#0f172a; --bg:#f8fafc; --card:#ffffff; --muted:#64748b; }
+    html,body{margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial,sans-serif;background:var(--bg);color:var(--fg);} 
+    .wrap{max-width:880px;margin:0 auto;padding:24px;}
+    .card{background:var(--card);border-radius:16px;box-shadow:0 6px 24px rgba(2,6,23,.06);padding:20px;}
+    h1{font-size:clamp(20px,4vw,28px);margin:0 0 8px}
+    p{color:var(--muted);margin:0 0 16px}
+    textarea{width:100%;min-height:280px;border:1px solid #e2e8f0;border-radius:12px;padding:14px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;background:#fbfdff;}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+    button,a.btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font-weight:600;cursor:pointer;transition:.2s transform,.2s box-shadow;background:#111827;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+    button:hover,a.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(2,6,23,.12)}
+    .ghost{background:#e2e8f0;color:#0f172a}
+    .small{font-size:12px;color:#64748b;margin-top:8px}
+    .footer{margin-top:18px;color:#94a3b8;font-size:12px;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Salin Kode D2</h1>
+      <p>Ketuk tombol <strong>Salin kode</strong>, lalu buka <em>D2 Playground</em> dan tempel (Ctrl/⌘V).
+      </p>
+      <!-- GANTI isi <textarea> di bawah ini dengan kode D2 Anda sebelum dibagikan ke audiens. -->
+      <textarea id="d2code" readonly>
+// ===============================
+// D2 TEMPLATE — FLOW PROSES PEMBUKAAN REKENING (CABANG)
+// Versi: 1.0 — modular (mudah diubah peserta)
+// Petunjuk edit cepat:
+// 1) Ganti teks dalam tanda kutip untuk ubah label.
+// 2) Tambah langkah: duplikasi node (mis. T4) dan hubungkan di bagian FLOW.
+// 3) Ubah alur: ubah panah di bagian FLOW (X -> Y: "keterangan").
+// 4) Simpan lalu salin semua teks ini ke play.d2lang.com.
+// ===============================
+
+// --- CONFIG UMUM ---
+direction: down
+
+style {
+  theme: 300
+  // Atur jarak antar node
+  graph: { padding: 12 }
+}
+
+// ===============================
+// LANE/PELAKU (swimlane sederhana)
+// ===============================
+Customer: {
+  label: "Nasabah"
+  direction: down
+}
+Teller: {
+  label: "Teller/CS"
+  direction: down
+}
+BackOffice: {
+  label: "Back Office"
+  direction: down
+}
+CoreBank: {
+  label: "Sistem Inti Bank"
+  direction: down
+}
+
+// ===============================
+// NODE/LANGKAH — Edit di sini
+// Gunakan penamaan singkat: C1, T1, BO1, S1, dst.
+// ===============================
+Customer.C1: "Datang ke cabang & ambil nomor antrian"
+Customer.C2: "Menunggu dipanggil"
+Customer.C3: "Menyampaikan tujuan: buka rekening baru"
+Customer.C4: "Menyerahkan KTP + dokumen pendukung"
+Customer.C5: "Isi formulir pembukaan rekening"
+
+Teller.T1: "Menyapa & verifikasi kebutuhan nasabah"
+Teller.T2: "Periksa kelengkapan dokumen"
+Teller.T3: "Input data awal ke sistem"
+Teller.T4: "Lakukan verifikasi identitas (KYC)"
+Teller.T5: "Lakukan penilaian risiko (jika perlu)"
+Teller.T6: "Minta setoran awal & tanda tangan"
+Teller.T7: "Serahkan kartu/kit & info aktivasi"
+
+BackOffice.BO1: "Review data & dokumen (sampling/exception)"
+BackOffice.BO2: "Approval manual (jika diperlukan)"
+
+CoreBank.S1: "Cek watchlist/DUKCAPIL"
+CoreBank.S2: "Buat CIF / profil nasabah"
+CoreBank.S3: "Buka rekening di core system"
+CoreBank.S4: "Aktivasi layanan (ATM/MBanking/SMS)"
+
+// --- DECISION/KEPUTUSAN ---
+KYC_OK: "Lulus verifikasi KYC?"
+KYC_OK.shape: diamond
+Risk_OK: "Risiko dapat diterima?"
+Risk_OK.shape: diamond
+Deposit_OK: "Setoran awal diterima?"
+Deposit_OK.shape: diamond
+
+// ===============================
+// FLOW/ALUR — Hubungkan langkah di sini
+// ===============================
+Customer.C1 -> Customer.C2
+Customer.C2 -> Teller.T1: "Dipanggil ke counter"
+Teller.T1 -> Customer.C3
+Customer.C3 -> Teller.T2
+Customer.C4 -> Teller.T2
+Customer.C5 -> Teller.T3
+
+// Urutan interaksi awal
+tellerAwal: Teller.T2 -> Teller.T3 -> Teller.T4
+
+// Verifikasi identitas
+tellerAwal -> CoreBank.S1: "Kueri verifikasi"
+CoreBank.S1 -> KYC_OK
+
+KYC_OK -> Teller.T5: "Ya"
+KYC_OK -> Teller.T7: "Tidak — tolak & edukasi alasan"
+
+// Penilaian risiko
+Teller.T5 -> Risk_OK
+Risk_OK -> Teller.T6: "Ya"
+Risk_OK -> Teller.T7: "Tidak — opsi produk lain/berhenti"
+
+// Pembuatan CIF & rekening
+Teller.T3 -> CoreBank.S2
+CoreBank.S2 -> CoreBank.S3
+
+// Setoran awal
+Teller.T6 -> Deposit_OK
+Deposit_OK -> CoreBank.S4: "Ya"
+Deposit_OK -> Teller.T7: "Tidak — batalkan proses"
+
+// Aktivasi & serah terima
+CoreBank.S3 -> Teller.T7: "Data rekening siap"
+CoreBank.S4 -> Teller.T7: "Aktivasi selesai"
+
+// Interaksi dengan nasabah
+Teller.T2 <- Customer.C4: "Serahkan dokumen"
+Teller.T3 <- Customer.C5: "Serahkan formulir"
+Teller.T7 -> Customer.C3: "Berikan kartu/kit & info aktivasi"
+
+// ===============================
+// CATATAN EDIT MUDAH
+// - Tambah langkah: duplikasi baris node (mis. Teller.T8: "Langkah baru") lalu hubungkan di FLOW.
+// - Ubah nama lane: ganti label di blok Customer/Teller/BackOffice/CoreBank.
+// - Simplifikasi: hapus blok BackOffice jika tak diperlukan dan sambungkan alur langsung dari Teller ke CoreBank.
+// ===============================
+</textarea>
+      <div class="row">
+        <button id="copyBtn">Salin kode</button>
+        <a class="btn ghost" id="openPlay" href="https://play.d2lang.com/" target="_blank" rel="noopener">Buka D2 Playground</a>
+        <button class="ghost" id="copyGo">Salin & buka</button>
+      </div>
+      <div id="status" class="small" role="status" aria-live="polite"></div>
+    </div>
+    <div class="footer">Jika Anda melihat halaman ini dari QR, cukup ketuk <strong>Salin kode</strong> → <strong>Buka D2 Playground</strong> → Tempel.</div>
+  </div>
+  <script>
+    const codeEl = document.getElementById('d2code');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyGoBtn = document.getElementById('copyGo');
+    const status = document.getElementById('status');
+
+    async function copyCode() {
+      try {
+        await navigator.clipboard.writeText(codeEl.value);
+        status.textContent = 'Kode tersalin ke clipboard.';
+      } catch (e) {
+        codeEl.select();
+        document.execCommand('copy');
+        status.textContent = 'Kode diseleksi. Silakan salin manual.';
+      }
+    }
+
+    copyBtn.addEventListener('click', copyCode);
+
+    copyGoBtn.addEventListener('click', async () => {
+      await copyCode();
+      window.open('https://play.d2lang.com/', '_blank');
+    });
+  </script>
+</body>
+</html>
